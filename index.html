@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseFlow - Smart Expense Tracker</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- AOS Animation -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --dark: #f8fafc;
+            --light: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Auth Container */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+
+        .auth-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        /* Dashboard */
+        .dashboard-container {
+            padding: 2rem 0;
+            min-height: calc(100vh - 76px);
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card.income {
+            border-color: var(--success);
+        }
+
+        .stat-card.expense {
+            border-color: var(--danger);
+        }
+
+        .stat-card.balance {
+            border-color: var(--primary);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .income-icon {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .expense-icon {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .balance-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        /* Forms */
+        .expense-form {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Expense List */
+        .expense-item {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .expense-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .category-food { background: #fef3c7; color: #92400e; }
+        .category-transport { background: #dbeafe; color: #1e40af; }
+        .category-bills { background: #fee2e2; color: #991b1b; }
+        .category-shopping { background: #fce7f3; color: #9f1239; }
+        .category-entertainment { background: #e0e7ff; color: #3730a3; }
+        .category-health { background: #d1fae5; color: #065f46; }
+        .category-other { background: #f3f4f6; color: #374151; }
+
+        /* Charts */
+        .chart-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            height: 400px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(180deg);
+        }
+
+        /* Filters */
+        .filters {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .auth-card {
+                padding: 2rem;
+                margin: 1rem;
+            }
+            
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Auth Section -->
+    <div id="authSection" class="auth-container">
+        <div class="auth-card" data-aos="fade-up">
+            <div class="text-center mb-4">
+                <h1 class="navbar-brand mb-3">💰 ExpenseFlow</h1>
+                <p class="text-muted">Smart way to track your expenses</p>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm">
+                <h3 class="mb-4">Welcome Back</h3>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" placeholder="Enter your email">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password">
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">Remember me</label>
+                </div>
+                <button class="btn btn-primary w-100 mb-3" onclick="loginUser()">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </button>
+                <p class="text-center">
+                    Don't have an account? <a href="#" onclick="showRegister()" class="text-primary">Register</a>
+                </p>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="hidden">
+                <h3 class="mb-4">Create Account</h3>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="registerEmail" placeholder="Enter your email">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="registerPassword" placeholder="Create a password">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm your password">
+                </div>
+                <button class="btn btn-primary w-100 mb-3" onclick="registerUser()">
+                    <i class="fas fa-user-plus me-2"></i>Register
+                </button>
+                <p class="text-center">
+                    Already have an account? <a href="#" onclick="showLogin()" class="text-primary">Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" class="hidden">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg sticky-top">
+            <div class="container">
+                <a class="navbar-brand">💰 ExpenseFlow</a>
+                <div class="d-flex align-items-center">
+                    <span class="me-3" id="userEmail"></span>
+                    <button class="btn btn-sm btn-outline-danger" onclick="logoutUser()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <div class="container">
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                        <div class="stat-card balance">
+                            <div class="stat-icon balance-icon">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <h6 class="text-muted mb-2">Total Balance</h6>
+                            <h2 class="mb-0" id="totalBalance">$0.00</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                        <div class="stat-card income">
+                            <div class="stat-icon income-icon">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <h6 class="text-muted mb-2">Total Income</h6>
+                            <h2 class="mb-0 text-success" id="totalIncome">$0.00</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                        <div class="stat-card expense">
+                            <div class="stat-icon expense-icon">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <h6 class="text-muted mb-2">Total Expenses</h6>
+                            <h2 class="mb-0 text-danger" id="totalExpense">$0.00</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Expense Form -->
+                <div class="row mb-4">
+                    <div class="col-12" data-aos="fade-up">
+                        <div class="expense-form">
+                            <h4 class="mb-4"><i class="fas fa-plus-circle me-2"></i>Add Transaction</h4>
+                            <form id="expenseFormElement" onsubmit="addExpense(event)">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Title</label>
+                                        <input type="text" class="form-control" id="expenseTitle" required placeholder="e.g., Grocery Shopping">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Amount ($)</label>
+                                        <input type="number" class="form-control" id="expenseAmount" step="0.01" required placeholder="0.00">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Type</label>
+                                        <select class="form-select" id="expenseType" required>
+                                            <option value="expense">Expense</option>
+                                            <option value="income">Income</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Category</label>
+                                        <select class="form-select" id="expenseCategory" required>
+                                            <option value="food">Food</option>
+                                            <option value="transport">Transport</option>
+                                            <option value="bills">Bills</option>
+                                            <option value="shopping">Shopping</option>
+                                            <option value="entertainment">Entertainment</option>
+                                            <option value="health">Health</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Date</label>
+                                        <input type="date" class="form-control" id="expenseDate" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-plus me-2"></i>Add Transaction
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary ms-2" onclick="exportCSV()">
+                                            <i class="fas fa-download me-2"></i>Export CSV
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters" data-aos="fade-up">
+                    <div class="row align-items-end">
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <label class="form-label">Search</label>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search transactions..." onkeyup="filterExpenses()">
+                        </div>
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <label class="form-label">Filter by Category</label>
+                            <select class="form-select" id="filterCategory" onchange="filterExpenses()">
+                                <option value="all">All Categories</option>
+                                <option value="food">Food</option>
+                                <option value="transport">Transport</option>
+                                <option value="bills">Bills</option>
+                                <option value="shopping">Shopping</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="health">Health</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <label class="form-label">Sort by</label>
+                            <select class="form-select" id="sortBy" onchange="filterExpenses()">
+                                <option value="date-desc">Date (Newest)</option>
+                                <option value="date-asc">Date (Oldest)</option>
+                                <option value="amount-desc">Amount (High to Low)</option>
+                                <option value="amount-asc">Amount (Low to High)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                                <i class="fas fa-redo me-2"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="row mb-4">
+                    <div class="col-md-6" data-aos="fade-up">
+                        <div class="chart-container">
+                            <h5 class="mb-3">Expense by Category</h5>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+                        <div class="chart-container">
+                            <h5 class="mb-3">Monthly Overview</h5>
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense List -->
+                <div class="row">
+                    <div class="col-12" data-aos="fade-up">
+                        <div class="expense-form">
+                            <h4 class="mb-4"><i class="fas fa-list me-2"></i>Recent Transactions</h4>
+                            <div id="expenseList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.22.0/firebase-app-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.22.0/firebase-auth-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.22.0/firebase-firestore-compat.min.js"></script>
+    
+    <!-- Bootstrap -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.3.0/chart.umd.min.js"></script>
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- AOS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.7.32/sweetalert2.all.min.js"></script>
+
+    <script>
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyALUMY6dXXGndwiiVPahxWBblrJ0Zxngvs",
+  authDomain: "expenses-644a8.firebaseapp.com",
+  projectId: "expenses-644a8",
+  storageBucket: "expenses-644a8.firebasestorage.app",
+  messagingSenderId: "786721814401",
+  appId: "1:786721814401:web:bf7c84bcfdba1c9e9c5a80",
+  measurementId: "G-YKK3Z7K11H"
+};
+            // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentUser = null;
+        let expenses = [];
+        let categoryChart = null;
+        let monthlyChart = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('loading-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.display = 'none';
+                }, 500);
+            }, 1000);
+
+            AOS.init({
+                duration: 800,
+                once: true
+            });
+
+            // Set today's date as default
+            document.getElementById('expenseDate').valueAsDate = new Date();
+
+            // Auth state listener
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    showDashboard();
+                    loadExpenses();
+                } else {
+                    showAuth();
+                }
+            });
+        });
+
+        // Auth Functions
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+
+        async function registerUser() {
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                Swal.fire('Error', 'Passwords do not match!', 'error');
+                return;
+            }
+
+            try {
+                await auth.createUserWithEmailAndPassword(email, password);
+                Swal.fire('Success', 'Account created successfully!', 'success');
+            } catch (error) {
+                Swal.fire('Error', error.message, 'error');
+            }
+        }
+
+        async function loginUser() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (error) {
+                Swal.fire('Error', error.message, 'error');
+            }
+        }
+
+        async function logoutUser() {
+            const result = await Swal.fire({
+                title: 'Logout?',
+                text: 'Are you sure you want to logout?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, logout',
+                cancelButtonText: 'Cancel'
+            });
+
+            if (result.isConfirmed) {
+                await auth.signOut();
+            }
+        }
+
+        function showAuth() {
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('userEmail').textContent = currentUser.email;
+        }
+
+        // Expense Functions
+        async function addExpense(e) {
+            e.preventDefault();
+
+            const expense = {
+                title: document.getElementById('expenseTitle').value,
+                amount: parseFloat(document.getElementById('expenseAmount').value),
+                type: document.getElementById('expenseType').value,
+                category: document.getElementById('expenseCategory').value,
+                date: document.getElementById('expenseDate').value,
+                userId: currentUser.uid,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                await db.collection('expenses').add(expense);
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Added!',
+                    text: 'Transaction added successfully',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+
+                document.getElementById('expenseFormElement').reset();
+                document.getElementById('expenseDate').valueAsDate = new Date();
+            } catch (error) {
+                Swal.fire('Error', error.message, 'error');
+            }
+        }
+
+        function loadExpenses() {
+            db.collection('expenses')
+                .where('userId', '==', currentUser.uid)
+                .orderBy('timestamp', 'desc')
+                .onSnapshot(snapshot => {
+                    expenses = [];
+                    snapshot.forEach(doc => {
+                        expenses.push({ id: doc.id, ...doc.data() });
+                    });
+                    displayExpenses();
+                    updateStats();
+                    updateCharts();
+                });
+        }
+
+        function displayExpenses() {
+            const list = document.getElementById('expenseList');
+            
+            if (expenses.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h5>No transactions yet</h5>
+                        <p>Start by adding your first transaction above</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = expenses.map(expense => `
+                <div class="expense-item" data-id="${expense.id}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h5 class="mb-2">${expense.title}</h5>
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                <span class="category-badge category-${expense.category}">
+                                    ${expense.category}
+                                </span>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>${expense.date}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h4 class="mb-2 ${expense.type === 'income' ? 'text-success' : 'text-danger'}">
+                                ${expense.type === 'income' ? '+' : '-'}$${expense.amount.toFixed(2)}
+                            </h4>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary me-1" onclick="editExpense('${expense.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteExpense('${expense.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Animate items
+            gsap.from('.expense-item', {
+                opacity: 0,
+                y: 20,
+                stagger: 0.1,
+                duration: 0.5
+            });
+        }
+
+        async function deleteExpense(id) {
+            const result = await Swal.fire({
+                title: 'Delete Transaction?',
+                text: 'This action cannot be undone!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'Yes, delete it!'
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    await db.collection('expenses').doc(id).delete();
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Deleted!',
+                        text: 'Transaction deleted successfully',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                } catch (error) {
+                    Swal.fire('Error', error.message, 'error');
+                }
+            }
+        }
+
+        async function editExpense(id) {
+            const expense = expenses.find(e => e.id === id);
+            
+            const { value: formValues } = await Swal.fire({
+                title: 'Edit Transaction',
+                html: `
+                    <input id="swal-title" class="swal2-input" placeholder="Title" value="${expense.title}">
+                    <input id="swal-amount" type="number" step="0.01" class="swal2-input" placeholder="Amount" value="${expense.amount}">
+                    <select id="swal-type" class="swal2-input">
+                        <option value="expense" ${expense.type === 'expense' ? 'selected' : ''}>Expense</option>
+                        <option value="income" ${expense.type === 'income' ? 'selected' : ''}>Income</option>
+                    </select>
+                    <select id="swal-category" class="swal2-input">
+                        <option value="food" ${expense.category === 'food' ? 'selected' : ''}>Food</option>
+                        <option value="transport" ${expense.category === 'transport' ? 'selected' : ''}>Transport</option>
+                        <option value="bills" ${expense.category === 'bills' ? 'selected' : ''}>Bills</option>
+                        <option value="shopping" ${expense.category === 'shopping' ? 'selected' : ''}>Shopping</option>
+                        <option value="entertainment" ${expense.category === 'entertainment' ? 'selected' : ''}>Entertainment</option>
+                        <option value="health" ${expense.category === 'health' ? 'selected' : ''}>Health</option>
+                        <option value="other" ${expense.category === 'other' ? 'selected' : ''}>Other</option>
+                    </select>
+                    <input id="swal-date" type="date" class="swal2-input" value="${expense.date}">
+                `,
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: 'Update',
+                preConfirm: () => {
+                    return {
+                        title: document.getElementById('swal-title').value,
+                        amount: parseFloat(document.getElementById('swal-amount').value),
+                        type: document.getElementById('swal-type').value,
+                        category: document.getElementById('swal-category').value,
+                        date: document.getElementById('swal-date').value
+                    }
+                }
+            });
+
+            if (formValues) {
+                try {
+                    await db.collection('expenses').doc(id).update(formValues);
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Updated!',
+                        text: 'Transaction updated successfully',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                } catch (error) {
+                    Swal.fire('Error', error.message, 'error');
+                }
+            }
+        }
+
+        function updateStats() {
+            const income = expenses
+                .filter(e => e.type === 'income')
+                .reduce((sum, e) => sum + e.amount, 0);
+            
+            const expense = expenses
+                .filter(e => e.type === 'expense')
+                .reduce((sum, e) => sum + e.amount, 0);
+            
+            const balance = income - expense;
+
+            document.getElementById('totalIncome').textContent = `$${income.toFixed(2)}`;
+            document.getElementById('totalExpense').textContent = `$${expense.toFixed(2)}`;
+            document.getElementById('totalBalance').textContent = `$${balance.toFixed(2)}`;
+
+            // Animate numbers
+            gsap.from('#totalBalance, #totalIncome, #totalExpense', {
+                textContent: 0,
+                duration: 1,
+                snap: { textContent: 0.01 },
+                stagger: 0.1
+            });
+        }
+
+        function updateCharts() {
+            updateCategoryChart();
+            updateMonthlyChart();
+        }
+
+        function updateCategoryChart() {
+            const categoryData = {};
+            expenses.filter(e => e.type === 'expense').forEach(expense => {
+                categoryData[expense.category] = (categoryData[expense.category] || 0) + expense.amount;
+            });
+
+            const ctx = document.getElementById('categoryChart');
+            
+            if (categoryChart) {
+                categoryChart.destroy();
+            }
+
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categoryData).map(k => k.charAt(0).toUpperCase() + k.slice(1)),
+                    datasets: [{
+                        data: Object.values(categoryData),
+                        backgroundColor: [
+                            '#f59e0b',
+                            '#3b82f6',
+                            '#ef4444',
+                            '#ec4899',
+                            '#6366f1',
+                            '#10b981',
+                            '#6b7280'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateMonthlyChart() {
+            const monthlyData = {};
+            
+            expenses.forEach(expense => {
+                const month = expense.date.substring(0, 7);
+                if (!monthlyData[month]) {
+                    monthlyData[month] = { income: 0, expense: 0 };
+                }
+                monthlyData[month][expense.type] += expense.amount;
+            });
+
+            const sortedMonths = Object.keys(monthlyData).sort().slice(-6);
+
+            const ctx = document.getElementById('monthlyChart');
+            
+            if (monthlyChart) {
+                monthlyChart.destroy();
+            }
+
+            monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedMonths,
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: sortedMonths.map(m => monthlyData[m].income),
+                            backgroundColor: '#10b981'
+                        },
+                        {
+                            label: 'Expense',
+                            data: sortedMonths.map(m => monthlyData[m].expense),
+                            backgroundColor: '#ef4444'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function filterExpenses() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('filterCategory').value;
+            const sort = document.getElementById('sortBy').value;
+
+            let filtered = [...expenses];
+
+            // Search filter
+            if (search) {
+                filtered = filtered.filter(e => 
+                    e.title.toLowerCase().includes(search) ||
+                    e.category.toLowerCase().includes(search)
+                );
+            }
+
+            // Category filter
+            if (category !== 'all') {
+                filtered = filtered.filter(e => e.category === category);
+            }
+
+            // Sort
+            switch(sort) {
+                case 'date-desc':
+                    filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    break;
+                case 'date-asc':
+                    filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+                    break;
+                case 'amount-desc':
+                    filtered.sort((a, b) => b.amount - a.amount);
+                    break;
+                case 'amount-asc':
+                    filtered.sort((a, b) => a.amount - b.amount);
+                    break;
+            }
+
+            expenses = filtered;
+            displayExpenses();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterCategory').value = 'all';
+            document.getElementById('sortBy').value = 'date-desc';
+            loadExpenses();
+        }
+
+        function exportCSV() {
+            if (expenses.length === 0) {
+                Swal.fire('No Data', 'No transactions to export', 'info');
+                return;
+            }
+
+            const headers = ['Date', 'Title', 'Category', 'Type', 'Amount'];
+            const rows = expenses.map(e => [
+                e.date,
+                e.title,
+                e.category,
+                e.type,
+                e.amount
+            ]);
+
+            let csv = headers.join(',') + '\n';
+            rows.forEach(row => {
+                csv += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `expenses_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Exported!',
+                text: 'CSV file downloaded successfully',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.querySelector('#themeToggle i');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        }
+    </script>
+</body>
+</html>
